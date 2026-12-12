@@ -12,6 +12,7 @@ interface EnvConfig {
   adminName: string;
   adminEmail: string;
   adminPassword: string;
+  serpApiKey: string;
 }
 
 export const env: EnvConfig = {
@@ -24,4 +25,5 @@ export const env: EnvConfig = {
   adminName: process.env.ADMIN_NAME || 'System Admin',
   adminEmail: process.env.ADMIN_EMAIL || '',
   adminPassword: process.env.ADMIN_PASSWORD || '',
+  serpApiKey: process.env.SERPAPI_API_KEY || '',
 };

@@ -4,9 +4,14 @@ import { eventRepository, EventRepository } from '../repositories/event.reposito
 import { validateObjectId } from '../utils/objectId.util';
 import {
   CreateEventInput,
+  ImportLiveEventsInput,
   SearchEventsQuery,
   UpdateEventInput,
 } from '../validators/event.validator';
+import {
+  serpApiEventsProvider,
+  SerpApiEventsProvider,
+} from './serpapi-events.provider';
 
 export interface EventDTO {
   id: string;
@@ -17,8 +22,15 @@ export interface EventDTO {
   dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ImportLiveEventsResult {
+  importedCount: number;
+  skippedCount: number;
+  events: EventDTO[];
 }
 
 /**
@@ -33,6 +45,7 @@ export const toEventDTO = (event: IEvent): EventDTO => ({
   dateTime: event.dateTime.toISOString(),
   ticketPrice: event.ticketPrice,
   seatsAvailable: event.seatsAvailable,
+  ...(event.imageUrl ? { imageUrl: event.imageUrl } : {}),
   createdAt: event.createdAt.toISOString(),
   updatedAt: event.updatedAt.toISOString(),
 });
@@ -41,7 +54,10 @@ export const toEventDTO = (event: IEvent): EventDTO => ({
  * Business logic layer for event management.
  */
 export class EventService {
-  constructor(private readonly events: EventRepository = eventRepository) {}
+  constructor(
+    private readonly events: EventRepository = eventRepository,
+    private readonly liveProvider: SerpApiEventsProvider = serpApiEventsProvider
+  ) {}
 
   async createEvent(input: CreateEventInput): Promise<EventDTO> {
     const normalizedCode = input.eventCode.trim().toUpperCase();
@@ -114,6 +130,31 @@ export class EventService {
     }
 
     return toEventDTO(updated);
+  }
+
+  async importLiveEvents(
+    params: ImportLiveEventsInput
+  ): Promise<ImportLiveEventsResult> {
+    const candidates = await this.liveProvider.fetchEvents(params);
+    const imported: EventDTO[] = [];
+    let skippedCount = 0;
+
+    for (const candidate of candidates) {
+      const existing = await this.events.findByEventCode(candidate.eventCode);
+      if (existing) {
+        skippedCount += 1;
+        continue;
+      }
+
+      const created = await this.events.create(candidate);
+      imported.push(toEventDTO(created));
+    }
+
+    return {
+      importedCount: imported.length,
+      skippedCount,
+      events: imported,
+    };
   }
 }
 

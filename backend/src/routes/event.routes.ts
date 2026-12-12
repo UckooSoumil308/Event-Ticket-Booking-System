@@ -9,6 +9,7 @@ eventRouter.use(authenticate);
 
 eventRouter.get('/search', eventController.search);
 eventRouter.get('/', eventController.listUpcoming);
+eventRouter.post('/import-live', requireAdmin, eventController.importLive);
 eventRouter.post('/', requireAdmin, eventController.create);
 eventRouter.put('/:id', requireAdmin, eventController.update);
 eventRouter.post('/:id/add-seats', requireAdmin, eventController.addSeats);

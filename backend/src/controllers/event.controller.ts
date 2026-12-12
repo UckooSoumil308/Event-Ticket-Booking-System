@@ -3,6 +3,7 @@ import { eventService, EventService } from '../services/event.service';
 import {
   addSeatsSchema,
   createEventSchema,
+  importLiveEventsSchema,
   searchEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event.validator';
@@ -74,6 +75,20 @@ export class EventController {
       const { seats } = addSeatsSchema.parse(req.body);
       const event = await this.service.addSeats(id, seats);
       res.status(200).json({ event });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  importLive = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const params = importLiveEventsSchema.parse(req.body ?? {});
+      const result = await this.service.importLiveEvents(params);
+      res.status(201).json(result);
     } catch (err) {
       next(err);
     }

@@ -23,6 +23,7 @@ const eventBaseSchema = z.object({
     .number()
     .int('seatsAvailable must be an integer')
     .min(0, 'seatsAvailable must be >= 0'),
+  imageUrl: z.string().trim().url('imageUrl must be a valid URL').optional(),
 });
 
 export const createEventSchema = eventBaseSchema;
@@ -83,7 +84,16 @@ export const addSeatsSchema = z.object({
     .min(1, 'Seats must be at least 1'),
 });
 
+export const importLiveEventsSchema = z.object({
+  keyword: z.string().trim().min(1).optional(),
+  city: z.string().trim().min(1).optional(),
+  category: z.enum(['concert', 'sports', 'theatre', 'conference']).optional(),
+  limit: z.number().int().min(1).max(20).default(10),
+  defaultSeats: z.number().int().min(10).max(1000).default(150),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+export type ImportLiveEventsInput = z.infer<typeof importLiveEventsSchema>;
