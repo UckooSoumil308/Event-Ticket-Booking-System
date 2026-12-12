@@ -1,0 +1,102 @@
+import mongoose from 'mongoose';
+import { AppError } from '../middlewares/error.middleware';
+import { IEvent } from '../models/event.model';
+import { eventRepository, EventRepository } from '../repositories/event.repository';
+import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+
+export interface EventDTO {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Maps an Event Mongoose document to a clean API DTO.
+ */
+export const toEventDTO = (event: IEvent): EventDTO => ({
+  id: event._id.toString(),
+  eventCode: event.eventCode,
+  name: event.name,
+  venue: event.venue,
+  category: event.category,
+  dateTime: event.dateTime.toISOString(),
+  ticketPrice: event.ticketPrice,
+  seatsAvailable: event.seatsAvailable,
+  createdAt: event.createdAt.toISOString(),
+  updatedAt: event.updatedAt.toISOString(),
+});
+
+const ensureValidObjectId = (id: string): void => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid event ID format', 400);
+  }
+};
+
+export class EventService {
+  constructor(private readonly events: EventRepository = eventRepository) {}
+
+  async createEvent(input: CreateEventInput): Promise<EventDTO> {
+    const normalizedCode = input.eventCode.trim().toUpperCase();
+    const existing = await this.events.findByEventCode(normalizedCode);
+    if (existing) {
+      throw new AppError(`Event code "${normalizedCode}" is already in use`, 409);
+    }
+
+    const created = await this.events.create({
+      ...input,
+      eventCode: normalizedCode,
+    });
+
+    return toEventDTO(created);
+  }
+
+  async getUpcomingEvents(): Promise<EventDTO[]> {
+    const events = await this.events.findUpcoming(new Date());
+    return events.map(toEventDTO);
+  }
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<EventDTO> {
+    ensureValidObjectId(id);
+
+    const existingEvent = await this.events.findById(id);
+    if (!existingEvent) {
+      throw new AppError('Event not found', 404);
+    }
+
+    const updatePayload: UpdateEventInput = { ...input };
+
+    if (updatePayload.eventCode) {
+      const normalizedCode = updatePayload.eventCode.trim().toUpperCase();
+      const collision = await this.events.findByEventCode(normalizedCode);
+      if (collision && collision._id.toString() !== id) {
+        throw new AppError(`Event code "${normalizedCode}" is already in use`, 409);
+      }
+      updatePayload.eventCode = normalizedCode;
+    }
+
+    const updated = await this.events.updateById(id, updatePayload);
+    if (!updated) {
+      throw new AppError('Event not found', 404);
+    }
+
+    return toEventDTO(updated);
+  }
+
+  async deleteEvent(id: string): Promise<void> {
+    ensureValidObjectId(id);
+
+    const deleted = await this.events.deleteById(id);
+    if (!deleted) {
+      throw new AppError('Event not found', 404);
+    }
+  }
+}
+
+export const eventService = new EventService();
