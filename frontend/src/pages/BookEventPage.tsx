@@ -16,6 +16,7 @@ import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
 import type { Booking, Event } from '../api/types';
 import { StadiumSeatMap } from '../components/StadiumSeatMap';
+import { TicketPassModal } from '../components/TicketPassModal';
 import {
   formatDate,
   formatDateBadgeParts,
@@ -63,6 +64,7 @@ export function BookEventPage() {
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
+  const [showTicketPopup, setShowTicketPopup] = useState<boolean>(false);
 
   // Fetch event if page was refreshed directly without router state
   useEffect(() => {
@@ -129,6 +131,7 @@ export function BookEventPage() {
           : prev
       );
       setStep(3);
+      setShowTicketPopup(true);
     } catch (err) {
       setBookingError(
         extractApiErrorMessage(err, 'Unable to complete your booking.')
@@ -484,11 +487,18 @@ export function BookEventPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/bookings"
+              <button
+                type="button"
+                onClick={() => setShowTicketPopup(true)}
                 className="inline-flex items-center gap-2 rounded-full gradient-accent px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-glow hover:opacity-95 transition-all"
               >
                 <Ticket className="w-4 h-4" />
+                View Animated Pass
+              </button>
+              <Link
+                to="/bookings"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-6 py-3 text-xs font-semibold text-zinc-200 hover:border-[#FF4D3D]/50 hover:text-white transition-colors"
+              >
                 My Bookings
               </Link>
               <Link
@@ -501,6 +511,23 @@ export function BookEventPage() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* Slick Pop-Up Ticket Pass Animation */}
+      {showTicketPopup && confirmedBooking && (
+        <TicketPassModal
+          pass={{
+            bookingId: confirmedBooking.id,
+            tickets: confirmedBooking.tickets,
+            totalPrice: confirmedBooking.totalPrice,
+            bookedAt: confirmedBooking.bookedAt,
+            status: confirmedBooking.status,
+            selectedSeats,
+            event,
+          }}
+          onClose={() => setShowTicketPopup(false)}
+          showNavigationActions
+        />
       )}
     </div>
   );

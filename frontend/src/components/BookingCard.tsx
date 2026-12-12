@@ -1,6 +1,7 @@
 import { AlertCircle, Calendar, Clock, Loader2, MapPin, Ticket, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { BookingWithEvent } from '../api/types';
+import { TicketPassModal } from './TicketPassModal';
 import {
   formatDate,
   formatDateTime,
@@ -18,6 +19,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [showPass, setShowPass] = useState(false);
 
   const event = booking.event;
   const isConfirmed = booking.status === 'confirmed';
@@ -116,22 +118,35 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
           </p>
         </div>
 
-        {canCancel && !confirming && (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 transition-colors"
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            Cancel Booking
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {isConfirmed && (
+            <button
+              type="button"
+              onClick={() => setShowPass(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white gradient-accent shadow-glow hover:opacity-95 transition-all"
+            >
+              <Ticket className="w-3.5 h-3.5" />
+              View Ticket
+            </button>
+          )}
 
-        {isConfirmed && event !== null && eventStarted && (
-          <span className="text-[11px] font-medium text-zinc-500">
-            Event already started — cancellation closed
-          </span>
-        )}
+          {canCancel && !confirming && (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 transition-colors"
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              Cancel Booking
+            </button>
+          )}
+
+          {isConfirmed && event !== null && eventStarted && (
+            <span className="text-[11px] font-medium text-zinc-500">
+              Event already started — cancellation closed
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Inline Confirmation Prompt */}
@@ -184,6 +199,20 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
             </div>
           </div>
         </div>
+      )}
+      {showPass && (
+        <TicketPassModal
+          pass={{
+            bookingId: booking.id,
+            tickets: booking.tickets,
+            totalPrice: booking.totalPrice,
+            bookedAt: booking.bookedAt,
+            status: booking.status,
+            event,
+          }}
+          onClose={() => setShowPass(false)}
+          showNavigationActions={false}
+        />
       )}
     </article>
   );
