@@ -13,9 +13,11 @@ import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
 import type { Event, SearchEventsParams } from '../api/types';
 import { EventCard } from '../components/EventCard';
+import { FaqSection } from '../components/FaqSection';
 import {
   SearchFilterBar,
   type SearchFilterState,
+  type ThemePreset,
 } from '../components/SearchFilterBar';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -25,6 +27,13 @@ import {
   getCategoryVisual,
   isEventPast,
 } from '../utils/eventVisuals';
+
+type SortOption =
+  | 'soonest'
+  | 'price-asc'
+  | 'price-desc'
+  | 'seats-desc'
+  | 'trending';
 
 const DEFAULT_PRICE_CEIL = 2000;
 
@@ -60,6 +69,8 @@ export function DashboardPage() {
   const [filters, setFilters] = useState<SearchFilterState>(() =>
     createInitialFilters(DEFAULT_PRICE_CEIL)
   );
+  const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('soonest');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [heroFallback, setHeroFallback] = useState<boolean>(false);
@@ -169,8 +180,58 @@ export function DashboardPage() {
   }, [filters, hasActiveFilters, allUpcoming, priceCeil]);
 
   const handleReset = useCallback(() => {
+    setActiveThemeId(null);
+    setSortBy('soonest');
     setFilters(createInitialFilters(priceCeil));
   }, [priceCeil]);
+
+  const handleApplyTheme = useCallback(
+    (theme: ThemePreset | null) => {
+      if (!theme) {
+        setActiveThemeId(null);
+        return;
+      }
+      setActiveThemeId(theme.id);
+      setFilters({
+        ...createInitialFilters(priceCeil),
+        ...theme.apply(priceCeil),
+      });
+    },
+    [priceCeil]
+  );
+
+  const sortedEvents = useMemo(() => {
+    const list = [...events];
+    switch (sortBy) {
+      case 'price-asc':
+        return list.sort((a, b) => a.ticketPrice - b.ticketPrice);
+      case 'price-desc':
+        return list.sort((a, b) => b.ticketPrice - a.ticketPrice);
+      case 'seats-desc':
+        return list.sort((a, b) => b.seatsAvailable - a.seatsAvailable);
+      case 'trending':
+        return list.sort((a, b) => a.seatsAvailable - b.seatsAvailable);
+      case 'soonest':
+      default:
+        return list.sort(
+          (a, b) =>
+            new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()
+        );
+    }
+  }, [events, sortBy]);
+
+  // Fallback theme-based recommendations when exact search yields 0 matches
+  const fallbackRecommendations = useMemo(() => {
+    if (events.length > 0 || allUpcoming.length === 0) return [];
+    const targetCategory = filters.category.toLowerCase();
+    const sameCategory = targetCategory
+      ? allUpcoming.filter(
+          (ev) => ev.category.toLowerCase() === targetCategory
+        )
+      : [];
+    const pool = sameCategory.length > 0 ? sameCategory : allUpcoming;
+    return pool.slice(0, 3);
+  }, [events.length, allUpcoming, filters.category]);
 
   const featuredEvent = useMemo(
     () =>
@@ -298,12 +359,18 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Search & Filter Section */}
+      {/* Search & Theme Recommendation Section */}
       <SearchFilterBar
         filters={filters}
+        allEvents={allUpcoming}
         priceCeil={priceCeil}
         hasActiveFilters={hasActiveFilters}
+        activeThemeId={activeThemeId}
         onChange={setFilters}
+        onApplyTheme={handleApplyTheme}
+        onSelectEvent={(ev) =>
+          navigate(`/events/${ev.id}/book`, { state: { event: ev } })
+        }
         onReset={handleReset}
       />
 
@@ -316,6 +383,20 @@ export function DashboardPage() {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {!loading && events.length > 1 && (
+            <select
+              aria-label="Sort events"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="rounded-full bg-[#141419] border border-[#23232D] px-3.5 py-1.5 text-xs font-semibold text-zinc-200 focus:outline-none focus:border-[#FF4D3D]"
+            >
+              <option value="soonest">Sort: Soonest First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="seats-desc">Most Seats Available</option>
+              <option value="trending">Trending (Limited Seats)</option>
+            </select>
+          )}
           {!loading && (
             <p className="text-xs text-zinc-400">
               Showing <span className="text-white font-semibold">{events.length}</span>{' '}
@@ -363,35 +444,56 @@ export function DashboardPage() {
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="ticket-card p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl gradient-accent mx-auto flex items-center justify-center shadow-glow">
-            <Sparkles className="w-6 h-6 text-white" />
+        <div className="space-y-8">
+          <div className="ticket-card p-10 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl gradient-accent mx-auto flex items-center justify-center shadow-glow">
+              <Sparkles className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-white">
+              No exact matches found
+            </h3>
+            <p className="text-sm text-zinc-400 max-w-md mx-auto">
+              {hasActiveFilters
+                ? 'Try switching themes, clearing the search query, or check out our recommendations below.'
+                : 'No upcoming events are scheduled yet. Check back soon for new shows!'}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-2 rounded-full gradient-accent px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-glow"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
-          <h3 className="font-display text-xl font-bold text-white">
-            No matching events found
-          </h3>
-          <p className="text-sm text-zinc-400 max-w-md mx-auto">
-            {hasActiveFilters
-              ? 'Try widening your price range, clearing the date filter, or switching categories.'
-              : 'No upcoming events are scheduled yet. Check back soon for new shows!'}
-          </p>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-2 rounded-full gradient-accent px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-glow"
-            >
-              Reset Filters
-            </button>
+
+          {fallbackRecommendations.length > 0 && (
+            <div className="space-y-4">
+              <div>
+                <span className="eyebrow-label">Recommended For You</span>
+                <h3 className="mt-1.5 font-display text-xl font-bold text-white">
+                  You Might Also <span className="text-[#FF4D3D]">Love</span>
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {fallbackRecommendations.map((event) => (
+                  <EventCard key={event.id} event={event} />
+                ))}
+              </div>
+            </div>
           )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => (
+          {sortedEvents.map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
         </div>
       )}
+
+      {/* FAQ Accordion Section (Reference Image 1) */}
+      <FaqSection />
     </div>
   );
 }
