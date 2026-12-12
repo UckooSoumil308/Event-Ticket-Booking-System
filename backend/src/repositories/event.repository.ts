@@ -23,7 +23,7 @@ export class EventRepository {
 
   async updateById(id: string, data: UpdateEventInput): Promise<IEvent | null> {
     return Event.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).exec();
   }

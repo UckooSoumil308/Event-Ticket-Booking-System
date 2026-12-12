@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 
 export class AppError extends Error {
@@ -59,6 +60,14 @@ export const errorHandler = (
     res.status(409).json({
       status: 'error',
       message: `Duplicate value for ${fields}`,
+    });
+    return;
+  }
+
+  if (err instanceof mongoose.Error.CastError) {
+    res.status(400).json({
+      status: 'error',
+      message: `Invalid ${err.path || 'identifier'} format`,
     });
     return;
   }

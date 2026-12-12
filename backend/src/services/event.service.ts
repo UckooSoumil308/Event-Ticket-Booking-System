@@ -1,7 +1,7 @@
-import mongoose from 'mongoose';
 import { AppError } from '../middlewares/error.middleware';
 import { IEvent } from '../models/event.model';
 import { eventRepository, EventRepository } from '../repositories/event.repository';
+import { validateObjectId } from '../utils/objectId.util';
 import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
 
 export interface EventDTO {
@@ -18,7 +18,7 @@ export interface EventDTO {
 }
 
 /**
- * Maps an Event Mongoose document to a clean API DTO.
+ * Maps an Event Mongoose document to a clean public API DTO.
  */
 export const toEventDTO = (event: IEvent): EventDTO => ({
   id: event._id.toString(),
@@ -33,12 +33,9 @@ export const toEventDTO = (event: IEvent): EventDTO => ({
   updatedAt: event.updatedAt.toISOString(),
 });
 
-const ensureValidObjectId = (id: string): void => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new AppError('Invalid event ID format', 400);
-  }
-};
-
+/**
+ * Business logic layer for event management.
+ */
 export class EventService {
   constructor(private readonly events: EventRepository = eventRepository) {}
 
@@ -63,7 +60,7 @@ export class EventService {
   }
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<EventDTO> {
-    ensureValidObjectId(id);
+    validateObjectId(id, 'event');
 
     const existingEvent = await this.events.findById(id);
     if (!existingEvent) {
@@ -72,6 +69,7 @@ export class EventService {
 
     const updatePayload: UpdateEventInput = { ...input };
 
+    // Prevent colliding with another event's code while allowing the event to keep its own code.
     if (updatePayload.eventCode) {
       const normalizedCode = updatePayload.eventCode.trim().toUpperCase();
       const collision = await this.events.findByEventCode(normalizedCode);
@@ -90,7 +88,7 @@ export class EventService {
   }
 
   async deleteEvent(id: string): Promise<void> {
-    ensureValidObjectId(id);
+    validateObjectId(id, 'event');
 
     const deleted = await this.events.deleteById(id);
     if (!deleted) {
