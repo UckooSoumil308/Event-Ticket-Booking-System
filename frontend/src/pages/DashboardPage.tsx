@@ -62,7 +62,8 @@ export function DashboardPage() {
   );
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [heroImageError, setHeroImageError] = useState<boolean>(false);
+  const [heroFallback, setHeroFallback] = useState<boolean>(false);
+  const [heroImageHidden, setHeroImageHidden] = useState<boolean>(false);
 
   const hasActiveFilters = useMemo(
     () =>
@@ -180,6 +181,10 @@ export function DashboardPage() {
   );
 
   const heroVisual = getCategoryVisual(featuredEvent?.category ?? 'concert');
+  const heroImageUrl =
+    !heroFallback && featuredEvent?.imageUrl?.trim()
+      ? featuredEvent.imageUrl.trim()
+      : heroVisual.imageUrl;
   const heroHeadline = splitHeadline(
     featuredEvent?.name ?? 'The True Magic of Eternal Beats'
   );
@@ -192,11 +197,17 @@ export function DashboardPage() {
           className="absolute inset-0"
           style={{ background: heroVisual.gradient }}
         >
-          {!heroImageError && (
+          {!heroImageHidden && (
             <img
-              src={heroVisual.imageUrl}
+              src={heroImageUrl}
               alt={featuredEvent?.name ?? 'Featured Concert'}
-              onError={() => setHeroImageError(true)}
+              onError={() => {
+                if (!heroFallback && featuredEvent?.imageUrl?.trim()) {
+                  setHeroFallback(true);
+                } else {
+                  setHeroImageHidden(true);
+                }
+              }}
               className="w-full h-full object-cover opacity-55"
             />
           )}

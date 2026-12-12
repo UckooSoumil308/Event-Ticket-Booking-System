@@ -16,9 +16,12 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const navigate = useNavigate();
-  const [imageError, setImageError] = useState(false);
-
   const visual = getCategoryVisual(event.category);
+  const [imgSrc, setImgSrc] = useState<string>(
+    event.imageUrl?.trim() || visual.imageUrl
+  );
+  const [imageHidden, setImageHidden] = useState(false);
+
   const CategoryIcon = visual.icon;
   const started = isEventPast(event.dateTime);
   const soldOut = event.seatsAvailable === 0;
@@ -38,11 +41,17 @@ export function EventCard({ event }: EventCardProps) {
         className="relative h-44 overflow-hidden"
         style={{ background: visual.gradient }}
       >
-        {!imageError && (
+        {!imageHidden && (
           <img
-            src={visual.imageUrl}
+            src={imgSrc}
             alt={event.name}
-            onError={() => setImageError(true)}
+            onError={() => {
+              if (imgSrc !== visual.imageUrl) {
+                setImgSrc(visual.imageUrl);
+              } else {
+                setImageHidden(true);
+              }
+            }}
             className="w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500"
           />
         )}

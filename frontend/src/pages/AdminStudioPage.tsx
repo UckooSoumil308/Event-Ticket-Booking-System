@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Pencil,
   Plus,
+  Radio,
   Search,
   Sparkles,
   Ticket,
@@ -14,10 +15,11 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
-import type { Event } from '../api/types';
+import type { Event, ImportLiveEventsResult } from '../api/types';
 import { AddSeatsModal } from '../components/admin/AddSeatsModal';
 import { DeleteEventModal } from '../components/admin/DeleteEventModal';
 import { EventFormModal } from '../components/admin/EventFormModal';
+import { ImportLiveEventsModal } from '../components/admin/ImportLiveEventsModal';
 import {
   formatDate,
   formatPrice,
@@ -38,6 +40,7 @@ export function AdminStudioPage() {
   }>({ open: false, event: null });
   const [addSeatsTarget, setAddSeatsTarget] = useState<Event | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -128,6 +131,19 @@ export function AdminStudioPage() {
     );
   };
 
+  const handleLiveImported = (result: ImportLiveEventsResult) => {
+    if (result.events.length > 0) {
+      setEvents((prev) => {
+        const existingIds = new Set(prev.map((ev) => ev.id));
+        const newOnes = result.events.filter((ev) => !existingIds.has(ev.id));
+        return sortEventsAsc([...prev, ...newOnes]);
+      });
+    }
+    setFeedback(
+      `Imported ${result.importedCount} live events (${result.skippedCount} duplicates skipped).`
+    );
+  };
+
   const seatBadgeClasses = (seats: number): string => {
     if (seats === 0) {
       return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
@@ -153,14 +169,25 @@ export function AdminStudioPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setFormModalState({ open: true, event: null })}
-          className="inline-flex items-center justify-center gap-2 rounded-full gradient-accent px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-glow hover:opacity-95 transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Create Event
-        </button>
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setImportModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#141419] hover:bg-[#1E1E26] border border-[#23232D] hover:border-[#FF4D3D]/50 px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white transition-all"
+          >
+            <Radio className="w-4 h-4 text-[#FF4D3D]" />
+            Sync Live Events
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setFormModalState({ open: true, event: null })}
+            className="inline-flex items-center justify-center gap-2 rounded-full gradient-accent px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-glow hover:opacity-95 transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            Create Event
+          </button>
+        </div>
       </div>
 
       {/* KPI Strip */}
@@ -495,6 +522,13 @@ export function AdminStudioPage() {
           event={deleteTarget}
           onClose={() => setDeleteTarget(null)}
           onDeleted={handleEventDeleted}
+        />
+      )}
+
+      {importModalOpen && (
+        <ImportLiveEventsModal
+          onClose={() => setImportModalOpen(false)}
+          onImported={handleLiveImported}
         />
       )}
     </div>

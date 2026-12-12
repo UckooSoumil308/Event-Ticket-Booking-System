@@ -2,6 +2,8 @@ import { apiClient } from './client';
 import type {
   CreateEventPayload,
   Event,
+  ImportLiveEventsParams,
+  ImportLiveEventsResult,
   SearchEventsParams,
   UpdateEventPayload,
 } from './types';
@@ -44,5 +46,20 @@ export const eventsApi = {
       { seats }
     );
     return data.event;
+  },
+
+  async importLiveEvents(
+    params: ImportLiveEventsParams
+  ): Promise<ImportLiveEventsResult> {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(
+        ([, value]) => value !== undefined && value !== ''
+      )
+    );
+    const { data } = await apiClient.post<ImportLiveEventsResult>(
+      '/events/import-live',
+      cleanParams
+    );
+    return data;
   },
 };

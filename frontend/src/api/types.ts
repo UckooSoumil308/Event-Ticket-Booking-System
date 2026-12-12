@@ -21,6 +21,7 @@ export interface Event {
   dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -65,9 +66,24 @@ export interface CreateEventPayload {
   dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 export type UpdateEventPayload = Partial<CreateEventPayload>;
+
+export interface ImportLiveEventsParams {
+  keyword?: string;
+  city?: string;
+  category?: 'concert' | 'sports' | 'theatre' | 'conference';
+  limit?: number;
+  defaultSeats?: number;
+}
+
+export interface ImportLiveEventsResult {
+  importedCount: number;
+  skippedCount: number;
+  events: Event[];
+}
 
 export interface ApiValidationIssue {
   path: string;
