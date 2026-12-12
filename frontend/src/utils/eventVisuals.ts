@@ -57,12 +57,32 @@ export const getCategoryVisual = (category: string): CategoryVisual => {
   return CATEGORY_MAP[key] ?? FALLBACK_VISUAL;
 };
 
-export const formatPrice = (amount: number): string =>
-  new Intl.NumberFormat('en-US', {
+export interface CurrencyFormatConfig {
+  currency: string;
+  locale: string;
+  rate: number;
+  decimals: number;
+}
+
+let activeCurrencyConfig: CurrencyFormatConfig = {
+  currency: 'USD',
+  locale: 'en-US',
+  rate: 1,
+  decimals: 0,
+};
+
+export const setActiveCurrencyConfig = (config: CurrencyFormatConfig): void => {
+  activeCurrencyConfig = config;
+};
+
+export const formatPrice = (amount: number): string => {
+  const converted = amount * activeCurrencyConfig.rate;
+  return new Intl.NumberFormat(activeCurrencyConfig.locale, {
     style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(amount);
+    currency: activeCurrencyConfig.currency,
+    maximumFractionDigits: activeCurrencyConfig.decimals,
+  }).format(converted);
+};
 
 export const formatDate = (isoDate: string): string =>
   new Intl.DateTimeFormat('en-US', {

@@ -2,6 +2,7 @@ import { LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { RegionSelector } from './RegionSelector';
 
 export function Navbar() {
   const { user, isAdmin, logout } = useAuth();
@@ -53,8 +54,10 @@ export function Navbar() {
           )}
         </nav>
 
-        {/* User Info & Logout */}
+        {/* Region, User Info & Logout */}
         <div className="hidden md:flex items-center gap-3">
+          <RegionSelector />
+
           {user && (
             <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#141419] border border-[#23232D]">
               <span className="text-xs font-medium text-zinc-200 max-w-[140px] truncate">
@@ -141,6 +144,10 @@ export function Navbar() {
                 Admin Studio
               </NavLink>
             )}
+          </div>
+
+          <div className="pt-1">
+            <RegionSelector compact />
           </div>
 
           <button

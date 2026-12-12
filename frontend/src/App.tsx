@@ -6,6 +6,7 @@ import {
   ProtectedRoute,
 } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
+import { RegionProvider } from './context/RegionContext';
 import { AdminStudioPage } from './pages/AdminStudioPage';
 import { BookEventPage } from './pages/BookEventPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -41,9 +42,11 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
+      <RegionProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </RegionProvider>
     </BrowserRouter>
   );
 }

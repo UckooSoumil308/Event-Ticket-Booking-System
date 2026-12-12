@@ -6,6 +6,7 @@ import type {
   ImportLiveEventsParams,
   ImportLiveEventsResult,
 } from '../../api/types';
+import { useRegion } from '../../context/RegionContext';
 
 interface ImportLiveEventsModalProps {
   onClose: () => void;
@@ -22,16 +23,18 @@ const CATEGORIES: ReadonlyArray<{
   { value: 'theatre', label: 'Theatre' },
 ];
 
-const SUGGESTED_CITIES = ['Hyderabad', 'Mumbai', 'London'] as const;
 const LIMIT_OPTIONS = [5, 10, 15] as const;
 
 export function ImportLiveEventsModal({
   onClose,
   onImported,
 }: ImportLiveEventsModalProps) {
+  const { region } = useRegion();
+  const suggestedCities = region.suggestedCities;
+
   const [category, setCategory] =
     useState<NonNullable<ImportLiveEventsParams['category']>>('concert');
-  const [city, setCity] = useState<string>('Hyderabad');
+  const [city, setCity] = useState<string>(suggestedCities[0] ?? 'Hyderabad');
   const [keyword, setKeyword] = useState<string>('');
   const [limit, setLimit] = useState<number>(10);
 
@@ -170,7 +173,7 @@ export function ImportLiveEventsModal({
               />
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              {SUGGESTED_CITIES.map((presetCity) => (
+              {suggestedCities.map((presetCity) => (
                 <button
                   key={presetCity}
                   type="button"
