@@ -166,6 +166,55 @@
   .animate-stamp-pop {
     animation: stampPop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 240ms both;
   }
+
+  /* 3D Arena Stage & Seat Micro-Animations */
+  .animate-spotlight-left {
+    transform-origin: 50% 100%;
+    animation: spotlightSweepLeft 6s ease-in-out infinite alternate;
+  }
+
+  .animate-spotlight-right {
+    transform-origin: 50% 100%;
+    animation: spotlightSweepRight 7s ease-in-out infinite alternate;
+  }
+
+  .animate-seat-select {
+    animation: seatPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes spotlightSweepLeft {
+  0% {
+    transform: rotate(-16deg) scaleY(0.95);
+    opacity: 0.35;
+  }
+  100% {
+    transform: rotate(12deg) scaleY(1.05);
+    opacity: 0.7;
+  }
+}
+
+@keyframes spotlightSweepRight {
+  0% {
+    transform: rotate(16deg) scaleY(0.95);
+    opacity: 0.35;
+  }
+  100% {
+    transform: rotate(-12deg) scaleY(1.05);
+    opacity: 0.7;
+  }
+}
+
+@keyframes seatPop {
+  0% {
+    transform: scale(0.85) translateY(2px);
+  }
+  60% {
+    transform: scale(1.12) translateY(-4px);
+  }
+  100% {
+    transform: scale(1.05) translateY(-2px);
+  }
 }
 
 @keyframes ticketBackdropIn {
