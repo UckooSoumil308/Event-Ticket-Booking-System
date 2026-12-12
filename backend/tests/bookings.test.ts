@@ -297,6 +297,32 @@ describe('Bookings & Cancellation API (Phase 5)', () => {
       expect(secondEvent.eventCode).toBe('EVT-BOOK-1');
       expect(String(bookings[0].user)).toBe(userId);
     });
+
+    it('should safely return event: null if an event was deleted after booking', async () => {
+      const event = await createTestEvent({
+        eventCode: 'EVT-DELETED',
+        seatsAvailable: 10,
+        ticketPrice: 250,
+      });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      expect(bookRes.status).toBe(201);
+
+      await Event.findByIdAndDelete(event.id);
+
+      const res = await request(app)
+        .get('/api/bookings/me')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      const bookings = extractBookings(res.body);
+      expect(bookings).toHaveLength(1);
+      expect(bookings[0].event).toBeNull();
+      expect(bookings[0].totalPrice).toBe(500);
+    });
   });
 
   describe('POST /api/bookings/:id/cancel', () => {
