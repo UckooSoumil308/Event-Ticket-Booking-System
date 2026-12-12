@@ -87,6 +87,26 @@ export class EventRepository {
       { returnDocument: 'after', runValidators: true }
     ).exec();
   }
+
+  /**
+   * Atomically decrements seatsAvailable only if the event is upcoming
+   * and has enough seats remaining. Prevents overbooking under concurrency.
+   */
+  async decrementSeatsIfAvailable(
+    eventId: string,
+    tickets: number,
+    now: Date = new Date()
+  ): Promise<IEvent | null> {
+    return Event.findOneAndUpdate(
+      {
+        _id: eventId,
+        dateTime: { $gt: now },
+        seatsAvailable: { $gte: tickets },
+      },
+      { $inc: { seatsAvailable: -tickets } },
+      { returnDocument: 'after' }
+    ).exec();
+  }
 }
 
 export const eventRepository = new EventRepository();
