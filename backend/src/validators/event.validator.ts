@@ -76,6 +76,14 @@ export const searchEventsQuerySchema = z
     }
   );
 
+export const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int('Seats must be a whole number')
+    .min(1, 'Seats must be at least 1'),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

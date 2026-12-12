@@ -104,6 +104,17 @@ export class EventService {
       throw new AppError('Event not found', 404);
     }
   }
+
+  async addSeats(id: string, seats: number): Promise<EventDTO> {
+    validateObjectId(id, 'event');
+
+    const updated = await this.events.incrementSeats(id, seats);
+    if (!updated) {
+      throw new AppError('Event not found', 404);
+    }
+
+    return toEventDTO(updated);
+  }
 }
 
 export const eventService = new EventService();

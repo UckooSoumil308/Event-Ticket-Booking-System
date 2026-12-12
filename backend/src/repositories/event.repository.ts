@@ -79,6 +79,14 @@ export class EventRepository {
   async deleteById(id: string): Promise<IEvent | null> {
     return Event.findByIdAndDelete(id).exec();
   }
+
+  async incrementSeats(id: string, seats: number): Promise<IEvent | null> {
+    return Event.findByIdAndUpdate(
+      id,
+      { $inc: { seatsAvailable: seats } },
+      { returnDocument: 'after', runValidators: true }
+    ).exec();
+  }
 }
 
 export const eventRepository = new EventRepository();
