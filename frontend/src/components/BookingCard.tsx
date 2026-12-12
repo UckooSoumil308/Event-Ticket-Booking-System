@@ -1,7 +1,17 @@
-import { AlertCircle, Calendar, Clock, Loader2, MapPin, Ticket, XCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar,
+  CalendarPlus,
+  Clock,
+  Download,
+  Loader2,
+  MapPin,
+  Ticket,
+  XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { BookingWithEvent } from '../api/types';
-import { TicketPassModal } from './TicketPassModal';
+import { downloadEventCalendar } from '../utils/calendarExport';
 import {
   formatDate,
   formatDateTime,
@@ -9,6 +19,8 @@ import {
   formatTime,
   isEventPast,
 } from '../utils/eventVisuals';
+import { ETicketModal } from './ETicketModal';
+import { TicketPassModal } from './TicketPassModal';
 
 interface BookingCardProps {
   booking: BookingWithEvent;
@@ -20,6 +32,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
+  const [showETicket, setShowETicket] = useState(false);
 
   const event = booking.event;
   const isConfirmed = booking.status === 'confirmed';
@@ -119,13 +132,43 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {isConfirmed && event !== null && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowETicket(true)}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white gradient-accent shadow-glow hover:opacity-95 transition-all"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Ticket
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadEventCalendar({
+                    bookingId: booking.id,
+                    eventCode: event.eventCode,
+                    name: event.name,
+                    venue: event.venue,
+                    dateTime: event.dateTime,
+                    tickets: booking.tickets,
+                  })
+                }
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-zinc-200 bg-[#0A0A0D] hover:bg-[#1E1E26] border border-[#23232D] hover:border-[#FF4D3D]/50 transition-colors"
+              >
+                <CalendarPlus className="w-3.5 h-3.5 text-[#FF4D3D]" />
+                Add to Calendar
+              </button>
+            </>
+          )}
+
           {isConfirmed && (
             <button
               type="button"
               onClick={() => setShowPass(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white gradient-accent shadow-glow hover:opacity-95 transition-all"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-zinc-200 bg-[#0A0A0D] hover:bg-[#1E1E26] border border-[#23232D] hover:border-[#FF4D3D]/50 transition-colors"
             >
-              <Ticket className="w-3.5 h-3.5" />
+              <Ticket className="w-3.5 h-3.5 text-[#FF4D3D]" />
               View Ticket
             </button>
           )}
@@ -212,6 +255,23 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
           }}
           onClose={() => setShowPass(false)}
           showNavigationActions={false}
+        />
+      )}
+
+      {showETicket && event !== null && (
+        <ETicketModal
+          ticket={{
+            bookingId: booking.id,
+            eventCode: event.eventCode,
+            eventName: event.name,
+            venue: event.venue,
+            category: event.category,
+            dateTime: event.dateTime,
+            tickets: booking.tickets,
+            totalPrice: booking.totalPrice,
+            status: booking.status,
+          }}
+          onClose={() => setShowETicket(false)}
         />
       )}
     </article>

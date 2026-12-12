@@ -2,9 +2,11 @@ import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  CalendarPlus,
   Check,
   CheckCircle2,
   Clock,
+  Download,
   Loader2,
   MapPin,
   Ticket,
@@ -15,8 +17,13 @@ import { bookingsApi } from '../api/bookings.api';
 import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
 import type { Booking, Event } from '../api/types';
-import { StadiumSeatMap } from '../components/StadiumSeatMap';
+import { ETicketModal } from '../components/ETicketModal';
+import {
+  getDefaultFirstSeatForCategory,
+  StadiumSeatMap,
+} from '../components/StadiumSeatMap';
 import { TicketPassModal } from '../components/TicketPassModal';
+import { downloadEventCalendar } from '../utils/calendarExport';
 import {
   formatDate,
   formatDateBadgeParts,
@@ -57,7 +64,9 @@ export function BookEventPage() {
     initialEvent && initialEvent.seatsAvailable > 0 ? 1 : 0
   );
   const [selectedSeats, setSelectedSeats] = useState<string[]>(() =>
-    initialEvent && initialEvent.seatsAvailable > 0 ? ['VIP-A1'] : []
+    initialEvent && initialEvent.seatsAvailable > 0
+      ? [getDefaultFirstSeatForCategory(initialEvent.category)]
+      : []
   );
 
   const [secondsLeft, setSecondsLeft] = useState<number>(600);
@@ -65,6 +74,7 @@ export function BookEventPage() {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
   const [showTicketPopup, setShowTicketPopup] = useState<boolean>(false);
+  const [showETicketModal, setShowETicketModal] = useState<boolean>(false);
 
   // Fetch event if page was refreshed directly without router state
   useEffect(() => {
@@ -84,7 +94,7 @@ export function BookEventPage() {
             setEvent(found);
             if (found.seatsAvailable > 0) {
               setTickets(1);
-              setSelectedSeats(['VIP-A1']);
+              setSelectedSeats([getDefaultFirstSeatForCategory(found.category)]);
             }
           }
         }
@@ -293,9 +303,10 @@ export function BookEventPage() {
         </ol>
       </nav>
 
-      {/* Step 1: Interactive Stadium Seat Map */}
+      {/* Step 1: Interactive 3D Stadium Seat Map */}
       {step === 1 && (
         <StadiumSeatMap
+          category={event.category}
           ticketPrice={event.ticketPrice}
           seatsAvailable={event.seatsAvailable}
           isPast={past}
@@ -489,21 +500,46 @@ export function BookEventPage() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => setShowTicketPopup(true)}
+                onClick={() => setShowETicketModal(true)}
                 className="inline-flex items-center gap-2 rounded-full gradient-accent px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-glow hover:opacity-95 transition-all"
               >
-                <Ticket className="w-4 h-4" />
+                <Download className="w-4 h-4" />
+                Download Ticket
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadEventCalendar({
+                    bookingId: confirmedBooking.id,
+                    eventCode: event.eventCode,
+                    name: event.name,
+                    venue: event.venue,
+                    dateTime: event.dateTime,
+                    tickets: confirmedBooking.tickets,
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-5 py-3 text-xs font-semibold text-zinc-200 hover:border-[#FF4D3D]/50 hover:text-white transition-colors"
+              >
+                <CalendarPlus className="w-4 h-4 text-[#FF4D3D]" />
+                Add to Calendar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTicketPopup(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-5 py-3 text-xs font-semibold text-zinc-200 hover:border-[#FF4D3D]/50 hover:text-white transition-colors"
+              >
+                <Ticket className="w-4 h-4 text-[#FF4D3D]" />
                 View Animated Pass
               </button>
               <Link
                 to="/bookings"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-6 py-3 text-xs font-semibold text-zinc-200 hover:border-[#FF4D3D]/50 hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-5 py-3 text-xs font-semibold text-zinc-200 hover:border-[#FF4D3D]/50 hover:text-white transition-colors"
               >
                 My Bookings
               </Link>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-6 py-3 text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0D] border border-[#23232D] px-5 py-3 text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
               >
                 <Calendar className="w-4 h-4 text-[#FF4D3D]" />
                 Browse More Events
@@ -527,6 +563,24 @@ export function BookEventPage() {
           }}
           onClose={() => setShowTicketPopup(false)}
           showNavigationActions
+        />
+      )}
+
+      {/* Downloadable QR E-Ticket Modal */}
+      {showETicketModal && confirmedBooking && (
+        <ETicketModal
+          ticket={{
+            bookingId: confirmedBooking.id,
+            eventCode: event.eventCode,
+            eventName: event.name,
+            venue: event.venue,
+            category: event.category,
+            dateTime: event.dateTime,
+            tickets: confirmedBooking.tickets,
+            totalPrice: confirmedBooking.totalPrice,
+            status: confirmedBooking.status,
+          }}
+          onClose={() => setShowETicketModal(false)}
         />
       )}
     </div>
