@@ -1,6 +1,14 @@
-import { AlertCircle, ArrowRight, Calendar, MapPin, Sparkles, Ticket } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Calendar,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
 import type { Event, SearchEventsParams } from '../api/types';
@@ -9,6 +17,7 @@ import {
   SearchFilterBar,
   type SearchFilterState,
 } from '../components/SearchFilterBar';
+import { useAuth } from '../context/AuthContext';
 import {
   formatDate,
   formatPrice,
@@ -43,6 +52,7 @@ function splitHeadline(text: string): { lead: string; highlight: string } {
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   const [allUpcoming, setAllUpcoming] = useState<Event[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -294,12 +304,23 @@ export function DashboardPage() {
             Get Ready for <span className="text-[#FF4D3D]">the Next Show</span>
           </h2>
         </div>
-        {!loading && (
-          <p className="text-xs text-zinc-400">
-            Showing <span className="text-white font-semibold">{events.length}</span>{' '}
-            {events.length === 1 ? 'event' : 'events'}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {!loading && (
+            <p className="text-xs text-zinc-400">
+              Showing <span className="text-white font-semibold">{events.length}</span>{' '}
+              {events.length === 1 ? 'event' : 'events'}
+            </p>
+          )}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#141419] hover:bg-[#1E1E26] border border-[#23232D] hover:border-[#FF4D3D]/50 transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#FF4D3D]" />
+              Manage in Admin Studio
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Error Banner */}
