@@ -2,7 +2,11 @@ import { AppError } from '../middlewares/error.middleware';
 import { IEvent } from '../models/event.model';
 import { eventRepository, EventRepository } from '../repositories/event.repository';
 import { validateObjectId } from '../utils/objectId.util';
-import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 export interface EventDTO {
   id: string;
@@ -56,6 +60,11 @@ export class EventService {
 
   async getUpcomingEvents(): Promise<EventDTO[]> {
     const events = await this.events.findUpcoming(new Date());
+    return events.map(toEventDTO);
+  }
+
+  async searchEvents(filters: SearchEventsQuery): Promise<EventDTO[]> {
+    const events = await this.events.search(filters, new Date());
     return events.map(toEventDTO);
   }
 

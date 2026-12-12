@@ -6,6 +6,7 @@ export const eventRouter = Router();
 
 eventRouter.use(authenticate);
 
+eventRouter.get('/search', eventController.search);
 eventRouter.get('/', eventController.listUpcoming);
 eventRouter.post('/', requireAdmin, eventController.create);
 eventRouter.put('/:id', requireAdmin, eventController.update);

@@ -33,5 +33,49 @@ export const updateEventSchema = eventBaseSchema
     message: 'At least one field must be provided for update',
   });
 
+const optionalPriceSchema = z
+  .string()
+  .trim()
+  .refine((value) => value.length > 0 && !Number.isNaN(Number(value)), {
+    message: 'Price must be a valid number',
+  })
+  .transform((value) => Number(value))
+  .refine((value) => Number.isFinite(value) && value >= 0, {
+    message: 'Price must be a non-negative number',
+  })
+  .optional();
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    venue: z.string().trim().min(1).optional(),
+    category: z.string().trim().min(1).optional(),
+    startDate: dateTimeSchema.optional(),
+    endDate: dateTimeSchema.optional(),
+    minPrice: optionalPriceSchema,
+    maxPrice: optionalPriceSchema,
+  })
+  .refine(
+    (data) =>
+      data.startDate === undefined ||
+      data.endDate === undefined ||
+      data.startDate.getTime() <= data.endDate.getTime(),
+    {
+      message: 'startDate must be less than or equal to endDate',
+      path: ['startDate'],
+    }
+  )
+  .refine(
+    (data) =>
+      data.minPrice === undefined ||
+      data.maxPrice === undefined ||
+      data.minPrice <= data.maxPrice,
+    {
+      message: 'minPrice must be less than or equal to maxPrice',
+      path: ['minPrice'],
+    }
+  );
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

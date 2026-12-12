@@ -1,5 +1,12 @@
 import { Event, IEvent } from '../models/event.model';
-import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
+
+const escapeRegex = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export class EventRepository {
   async create(data: CreateEventInput): Promise<IEvent> {
@@ -11,6 +18,49 @@ export class EventRepository {
     return Event.find({ dateTime: { $gt: now } })
       .sort({ dateTime: 1 })
       .exec();
+  }
+
+  async search(filters: SearchEventsQuery, now: Date = new Date()): Promise<IEvent[]> {
+    const query: Record<string, unknown> = {};
+
+    if (filters.name) {
+      query.name = { $regex: escapeRegex(filters.name), $options: 'i' };
+    }
+
+    if (filters.venue) {
+      query.venue = { $regex: escapeRegex(filters.venue), $options: 'i' };
+    }
+
+    if (filters.category) {
+      query.category = {
+        $regex: `^${escapeRegex(filters.category)}$`,
+        $options: 'i',
+      };
+    }
+
+    const dateFilter: Record<string, Date> = {};
+    if (filters.startDate) {
+      dateFilter.$gte = filters.startDate;
+    } else {
+      dateFilter.$gt = now;
+    }
+    if (filters.endDate) {
+      dateFilter.$lte = filters.endDate;
+    }
+    query.dateTime = dateFilter;
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const priceFilter: Record<string, number> = {};
+      if (filters.minPrice !== undefined) {
+        priceFilter.$gte = filters.minPrice;
+      }
+      if (filters.maxPrice !== undefined) {
+        priceFilter.$lte = filters.maxPrice;
+      }
+      query.ticketPrice = priceFilter;
+    }
+
+    return Event.find(query).sort({ dateTime: 1 }).exec();
   }
 
   async findById(id: string): Promise<IEvent | null> {
