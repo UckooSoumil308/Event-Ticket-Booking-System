@@ -6,12 +6,11 @@ import {
   ProtectedRoute,
 } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
+import { BookEventPage } from './pages/BookEventPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
-import {
-  AdminStudioPlaceholder,
-  EventsDashboardPlaceholder,
-  MyBookingsPlaceholder,
-} from './pages/PlaceholderPages';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { AdminStudioPlaceholder } from './pages/PlaceholderPages';
 import { RegisterPage } from './pages/RegisterPage';
 
 export function AppRoutes() {
@@ -24,8 +23,9 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<EventsDashboardPlaceholder />} />
-          <Route path="/bookings" element={<MyBookingsPlaceholder />} />
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/events/:id/book" element={<BookEventPage />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
 
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminStudioPlaceholder />} />

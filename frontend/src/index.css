@@ -111,4 +111,41 @@
     background-color: #ff4d3d;
     box-shadow: 0 0 10px #ff4d3d;
   }
+
+  /* Dual-handle range slider overlay inputs */
+  .dual-range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .dual-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 3px solid #ff4d3d;
+    box-shadow: 0 0 14px rgba(255, 77, 61, 0.75);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .dual-range-input::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+
+  .dual-range-input::-moz-range-thumb {
+    pointer-events: auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 3px solid #ff4d3d;
+    box-shadow: 0 0 14px rgba(255, 77, 61, 0.75);
+    cursor: pointer;
+  }
 }
