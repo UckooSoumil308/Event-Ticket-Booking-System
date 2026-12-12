@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #0a0a0d;
+    color: #ffffff;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Signature Image 1 gradient: deep purple -> magenta -> coral */
+  .gradient-accent {
+    background: linear-gradient(135deg, #8a2387 0%, #e94057 52%, #ff4d3d 100%);
+  }
+
+  .gradient-accent-border {
+    position: relative;
+    background: #141419;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  /* Translucent dark blurred floating navigation bar */
+  .glass-nav {
+    background: rgba(10, 10, 13, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(35, 35, 45, 0.85);
+  }
+
+  /* Ticket-stub card inspired by Reference Image 1 */
+  .ticket-card {
+    position: relative;
+    background-color: #141419;
+    border: 1px solid #23232d;
+    border-radius: 1.25rem;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Horizontal dashed perforation line with semi-circle side notches */
+  .ticket-perforation {
+    position: relative;
+    border-top: 1px dashed #2d2d3a;
+  }
+
+  .ticket-perforation::before,
+  .ticket-perforation::after {
+    content: '';
+    position: absolute;
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: #0a0a0d;
+    border: 1px solid #23232d;
+  }
+
+  .ticket-perforation::before {
+    left: -12px;
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .ticket-perforation::after {
+    right: -12px;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  /* Bottom scalloped ticket-stub cutouts (for featured pricing/auth stubs) */
+  .ticket-notches-bottom {
+    background-image: radial-gradient(
+      circle at 12px 100%,
+      #0a0a0d 8px,
+      transparent 8.5px
+    );
+    background-size: 24px 12px;
+    background-repeat: repeat-x;
+    background-position: bottom;
+  }
+
+  /* Red-dot uppercase eyebrow label from Reference Image 1 */
+  .eyebrow-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a1a1b5;
+  }
+
+  .eyebrow-label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #ff4d3d;
+    box-shadow: 0 0 10px #ff4d3d;
+  }
+}
