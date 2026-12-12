@@ -1,12 +1,10 @@
 import { Event, IEvent } from '../models/event.model';
+import { escapeRegex } from '../utils/regex.util';
 import {
   CreateEventInput,
   SearchEventsQuery,
   UpdateEventInput,
 } from '../validators/event.validator';
-
-const escapeRegex = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export class EventRepository {
   async create(data: CreateEventInput): Promise<IEvent> {

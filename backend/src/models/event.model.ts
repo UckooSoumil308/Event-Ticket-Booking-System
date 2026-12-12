@@ -60,4 +60,8 @@ const eventSchema = new Schema<IEvent>(
   }
 );
 
+eventSchema.index({ dateTime: 1 });
+eventSchema.index({ category: 1 });
+eventSchema.index({ ticketPrice: 1 });
+
 export const Event = mongoose.model<IEvent>('Event', eventSchema);
