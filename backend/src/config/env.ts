@@ -9,6 +9,9 @@ interface EnvConfig {
   mongodbTestUri: string;
   jwtSecret: string;
   jwtExpiresIn: string;
+  adminName: string;
+  adminEmail: string;
+  adminPassword: string;
 }
 
 export const env: EnvConfig = {
@@ -18,4 +21,7 @@ export const env: EnvConfig = {
   mongodbTestUri: process.env.MONGODB_TEST_URI || '',
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  adminName: process.env.ADMIN_NAME || 'System Admin',
+  adminEmail: process.env.ADMIN_EMAIL || '',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
 };

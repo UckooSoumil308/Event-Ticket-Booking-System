@@ -18,16 +18,22 @@ export interface AuthResponseDTO {
   token: string;
 }
 
-const SALT_ROUNDS = 10;
+export const BCRYPT_SALT_ROUNDS = 10;
 
-const toUserDTO = (user: IUser): UserDTO => ({
+/**
+ * Maps a User Mongoose document to a safe public DTO without passwordHash.
+ */
+export const toUserDTO = (user: IUser): UserDTO => ({
   id: user._id.toString(),
   name: user.name,
   email: user.email,
   role: user.role,
 });
 
-const signToken = (user: IUser): string => {
+/**
+ * Signs a JWT containing the user's identifier, email, and role.
+ */
+export const signAuthToken = (user: IUser): string => {
   const payload = {
     userId: user._id.toString(),
     email: user.email,
@@ -51,7 +57,8 @@ export class AuthService {
       throw new AppError('Email is already registered', 409);
     }
 
-    const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
+    const passwordHash = await bcrypt.hash(input.password, BCRYPT_SALT_ROUNDS);
+    // Always enforce the default 'user' role on public registration to prevent privilege escalation.
     const user = await this.users.create({
       name: input.name.trim(),
       email: normalizedEmail,
@@ -61,7 +68,7 @@ export class AuthService {
 
     return {
       user: toUserDTO(user),
-      token: signToken(user),
+      token: signAuthToken(user),
     };
   }
 
@@ -79,7 +86,7 @@ export class AuthService {
 
     return {
       user: toUserDTO(user),
-      token: signToken(user),
+      token: signAuthToken(user),
     };
   }
 

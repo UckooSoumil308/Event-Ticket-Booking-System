@@ -3,6 +3,10 @@ import { AppError } from '../middlewares/error.middleware';
 import { authService, AuthService } from '../services/auth.service';
 import { loginSchema, registerSchema } from '../validators/auth.validator';
 
+/**
+ * HTTP controller for authentication endpoints.
+ * Delegates validation to Zod schemas and business logic to AuthService.
+ */
 export class AuthController {
   constructor(private readonly service: AuthService = authService) {}
 

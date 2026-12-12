@@ -11,6 +11,10 @@ export interface IUser extends Document {
   updatedAt: Date;
 }
 
+/**
+ * Mongoose schema for application users.
+ * Emails are stored normalized (trimmed & lowercase) with a unique index.
+ */
 const userSchema = new Schema<IUser>(
   {
     name: {

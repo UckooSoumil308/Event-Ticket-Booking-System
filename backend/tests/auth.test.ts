@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
 import { env } from '../src/config/env';
+import { createTestUserAndToken } from './helpers/auth.helper';
 import { clearTestDB, closeTestDB, connectTestDB } from './helpers/db.helper';
 
 describe('Auth API (Phase 1)', () => {
@@ -183,8 +184,11 @@ describe('Auth API (Phase 1)', () => {
 
   describe('GET /api/auth/me', () => {
     it('should return 200 and the authenticated user profile with a valid Bearer token', async () => {
-      const registerRes = await request(app).post('/api/auth/register').send(validUser);
-      const token = registerRes.body.token as string;
+      const { user, token } = await createTestUserAndToken({
+        name: validUser.name,
+        email: validUser.email,
+        password: validUser.password,
+      });
 
       const res = await request(app)
         .get('/api/auth/me')
@@ -192,7 +196,7 @@ describe('Auth API (Phase 1)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.user).toMatchObject({
-        id: registerRes.body.user.id,
+        id: user.id,
         name: validUser.name,
         email: validUser.email,
         role: 'user',
