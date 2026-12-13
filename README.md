@@ -18,10 +18,20 @@ A full-stack Event Ticket Booking System built using strict **Red-Green-Refactor
 - **Interactive API Documentation:** OpenAPI 3.0 Swagger UI available at `/api-docs` and `/api/docs` with `bearerAuth` JWT support.
 
 ### Live Deployment
-> *Add your deployed URLs below once published.*
-- **Frontend URL:** `https://<your-frontend-url>`
-- **Backend API URL:** `https://<your-backend-url>/api`
-- **Swagger API Docs URL:** `https://<your-backend-url>/api-docs`
+- **Frontend URL:** `https://event-booking-ticket-system.netlify.app/login` *(replace with your Netlify URL)*
+- **Backend API URL:** `https://event-ticket-booking-system-hnmm.onrender.com/api`
+- **Swagger API Docs URL:** `https://event-ticket-booking-system-hnmm.onrender.com/api-docs`
+
+### Demo Accounts & Switching Between User and Admin
+- **Regular User (`role: "user"`):**
+  - Open `/register` and create any new account. Public registration always assigns `role: "user"` (even if a different role is sent in the request body) to prevent privilege escalation.
+  - As a regular user you can browse & search events, use the 3D venue seat selector, book tickets, download QR E-Tickets / `.ics` calendar files, and cancel your own upcoming bookings in **My Bookings** (`/bookings`).
+- **Admin (`role: "admin"`):**
+  - Click **Logout** in the top navbar, then sign in at `/login` using the seeded demo Admin account:
+    - **Email:** `admin@quickets.com`
+    - **Password:** `Admin@12345`
+  - As an Admin you unlock **Admin Studio** (`/admin`) to create, edit, and delete events, atomically add seats, and sync real-world live events via SerpApi Google Events.
+- **Switching Back:** Click **Logout** in the top navbar at any time and sign in with another user or admin account. *(For local setups, run `npm run seed:admin` inside `backend/` after setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`.)*
 
 ---
 
